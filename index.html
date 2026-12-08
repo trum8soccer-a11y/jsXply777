@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="googlebot" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070b0a">
+  <meta name="description" content="雀神戦公式メインテーマ『いざ！雀神戦！』（Lyrics & Music by TOYOPI）専用ミュージックプレイヤー">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="雀神プレイヤー">
+  <meta property="og:title" content="JANSHIN PLAYER — いざ！雀神戦！">
+  <meta property="og:description" content="雀神戦公式メインテーマ『いざ！雀神戦！』専用ミュージックプレイヤー（全1曲収録）">
+  <meta property="og:image" content="./assets/artwork.jpg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <title>JANSHIN PLAYER — いざ！雀神戦！専用プレイヤー</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;700;900&family=Yuji+Syuku&display=swap');
+
+    :root {
+      --bg-base: #070b0a;
+      --bg-surface: #0f1714;
+      --bg-elevated: #16221d;
+      --accent-crimson: #ef233c;
+      --accent-gold: #f5b700;
+      --accent-emerald: #10b981;
+      --text-main: #f3f6f4;
+      --text-muted: #94a39c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(239, 35, 60, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 45%, rgba(245, 183, 0, 0.05), transparent 55%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 183, 0, 0.5);
+    }
+
+    /* Range Sliders */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].custom-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-gold);
+      margin-top: -4.5px;
+      box-shadow: 0 0 10px rgba(245, 183, 0, 0.7);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].custom-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
+    input[type="range"].custom-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    input[type="range"].custom-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 0 10px rgba(245, 183, 0, 0.7);
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-5px) rotate(-4deg); }
+      40% { transform: translateX(5px) rotate(4deg); }
+      60% { transform: translateX(-4px) rotate(-2deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(239, 35, 60, 0.3), 0 0 40px rgba(245, 183, 0, 0.12); }
+      50% { box-shadow: 0 0 32px rgba(239, 35, 60, 0.55), 0 0 60px rgba(245, 183, 0, 0.28); }
+    }
+    .artwork-playing {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.92); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .toast-visible {
+      animation: toastPop 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Brush Display Font (案1: 筆文字・勝負師系 Yuji Syuku) */
+    .font-brush {
+      font-family: 'Yuji Syuku', 'Noto Sans JP', serif;
+      letter-spacing: 0.04em;
+    }
+
+    /* Ruby styling */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.58em;
+      color: var(--accent-gold);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .hide-ruby rt {
+      display: none;
+    }
+
+    /* Lyric line transitions */
+    .lyric-line {
+      transition: opacity 0.22s ease, transform 0.22s ease, background 0.22s ease;
+    }
+    .lyric-line.active {
+      color: #ffffff;
+      background: linear-gradient(90deg, rgba(239, 35, 60, 0.26), rgba(245, 183, 0, 0.1));
+      border-left: 3px solid var(--accent-gold);
+      text-shadow: 0 0 16px rgba(245, 183, 0, 0.38);
+    }
+    .lyric-line.near-1 {
+      color: rgba(243, 246, 244, 0.72);
+    }
+    .lyric-line.near-2 {
+      color: rgba(243, 246, 244, 0.38);
+    }
+    .lyric-line.past {
+      color: rgba(243, 246, 244, 0.45);
+    }
+    .lyric-line.upcoming {
+      color: rgba(243, 246, 244, 0.72);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white">
+  <!-- Main App Shell: Fits cleanly in 1 screen on mobile -->
+  <div class="max-w-6xl mx-auto px-2.5 sm:px-6 py-2 sm:py-5 flex flex-col gap-2.5 sm:gap-4 min-h-[100dvh]">
+
+    <!-- Top Navigation Bar (Compact on mobile) -->
+    <header class="flex items-center justify-between gap-2 bg-[#0f1714]/90 backdrop-blur-md border border-white/10 rounded-2xl px-3 sm:px-4 py-2 sm:py-3 shadow-lg">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-red-600 via-amber-500 to-emerald-600 p-[2px] shadow-md flex-shrink-0">
+          <div class="w-full h-full bg-[#0b120f] rounded-[9px] flex items-center justify-center font-brush font-bold text-amber-400 text-base sm:text-xl">
+            雀
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-brush font-bold text-base sm:text-xl tracking-wider text-white truncate">JANSHIN PLAYER</h1>
+            <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-red-600/20 text-red-400 border border-red-500/30 flex-shrink-0">
+              全1曲
+            </span>
+          </div>
+          <p class="hidden sm:block text-xs text-[#94a39c]">雀神戦公式メインテーマ専用ミュージックプレイヤー</p>
+        </div>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <!-- Search Input (Desktop inline; mobile accessible in library tab) -->
+        <div class="hidden md:block relative w-56 lg:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-[#94a39c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="曲を検索（全1曲）"
+            class="w-full bg-[#070b0a] border border-white/10 focus:border-amber-400/60 rounded-full pl-9 pr-8 py-1.5 text-xs sm:text-sm text-white placeholder-[#6b7d75] outline-none transition"
+          >
+          <button
+            id="clearSearchBtn"
+            type="button"
+            aria-label="検索をクリア"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94a39c] hover:text-white"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <button
+          id="installAppBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-semibold text-emerald-300 transition whitespace-nowrap"
+          title="アプリとしてインストール"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">アプリ追加</span>
+        </button>
+        <button
+          id="randomTopBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-amber-300 transition whitespace-nowrap"
+          title="ランダム再生"
+        >
+          <i data-lucide="dices" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">ランダム再生</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Gag Banner -->
+    <div id="searchBanner" class="hidden bg-amber-500/10 border border-amber-400/30 text-amber-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>
+        <span id="searchBannerText"></span>
+      </div>
+      <button id="dismissSearchBanner" type="button" class="text-xs underline text-amber-300 hover:text-white flex-shrink-0">閉じる</button>
+    </div>
+
+    <!-- Mobile View Switcher (2 compact tabs: 1-Screen Main vs Library/Stats) -->
+    <div class="flex lg:hidden bg-[#0f1714] border border-white/10 rounded-xl p-1 gap-1">
+      <button id="tabMainBtn" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-red-600 to-amber-600 text-white transition flex items-center justify-center gap-1.5">
+        <i data-lucide="disc-3" class="w-3.5 h-3.5"></i>プレイヤー＆歌詞
+      </button>
+      <button id="tabLibraryBtn" type="button" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-[#94a39c] hover:text-white transition flex items-center justify-center gap-1.5">
+        <i data-lucide="list-music" class="w-3.5 h-3.5"></i>曲リスト・レコード
+      </button>
+    </div>
+
+    <!-- Main 2-Column Content Grid -->
+    <main class="flex flex-col lg:grid lg:grid-cols-12 gap-2.5 sm:gap-4 flex-1 items-stretch">
+
+      <!-- Left Column: Player Card (+ Desktop Stats Card) -->
+      <section id="panelPlayer" class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-4 flex-shrink-0">
+        <div id="playerMainCard" class="bg-[#0f1714]/95 border border-white/10 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col items-center shadow-2xl relative overflow-hidden">
+          <!-- Subtle Top Accent Strip -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-red-600"></div>
+
+          <!-- Desktop Status Row -->
+          <div class="hidden lg:flex w-full items-center justify-between text-xs text-[#94a39c] mb-4">
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500/50"></span>
+              <span id="statusLabel">STANDBY</span>
+            </span>
+            <span class="font-mono text-[11px] bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">
+              TRACK 01 / 01
+            </span>
+          </div>
+
+          <!-- Responsive Track Hero: Horizontal compact on mobile, Vertical large on desktop -->
+          <div class="w-full flex flex-row lg:flex-col items-center gap-3.5 lg:gap-0 mb-3 lg:mb-4">
+            <!-- Album Artwork + Equalizer Overlay -->
+            <div id="artworkWrapper" class="relative w-20 h-20 sm:w-24 sm:h-24 lg:w-60 lg:h-60 rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex-shrink-0 lg:mb-4 transition-all duration-300">
+              <img
+                src="./assets/artwork.jpg"
+                alt="いざ！雀神戦！ ジャケットアートワーク"
+                class="w-full h-full object-cover max-w-full"
+              >
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20 pointer-events-none"></div>
+              <canvas id="visualizerCanvas" class="absolute bottom-0 left-0 w-full h-8 lg:h-16 pointer-events-none"></canvas>
+              <div class="hidden lg:block absolute top-2.5 right-2.5 bg-black/65 backdrop-blur-md px-2 py-0.5 rounded-md text-[10px] font-bold text-amber-400 border border-amber-400/30">
+                OFFICIAL THEME
+              </div>
+            </div>
+
+            <!-- Track Title, Artist, Mini Stats & Like -->
+            <div class="flex-1 lg:w-full flex items-center justify-between gap-2 min-w-0">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 lg:hidden mb-0.5">
+                  <span id="mobileLiveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500/60"></span>
+                  <span id="mobileStatusLabel" class="text-[10px] font-bold tracking-wider text-[#94a39c]">STANDBY</span>
+                  <span class="text-[10px] text-amber-400 font-mono font-bold ml-1">▶ <span id="mobilePlayCount">0</span>回</span>
+                </div>
+                <h2 class="font-brush text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-wide truncate">いざ！雀神戦！</h2>
+                <p class="text-xs sm:text-sm text-amber-400 font-semibold mt-0.5 truncate">TOYOPI <span class="text-[#94a39c] font-normal text-[11px]">• 公式メインテーマ</span></p>
+              </div>
+              <button
+                id="likeBtn"
+                type="button"
+                aria-label="お気に入り登録"
+                class="p-2 sm:p-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[#94a39c] hover:text-red-400 transition flex-shrink-0"
+              >
+                <i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress / Seek Bar -->
+          <div class="w-full mb-2.5 sm:mb-4">
+            <input
+              id="seekSlider"
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value="0"
+              aria-label="再生位置"
+              class="w-full custom-slider"
+            >
+            <div class="flex justify-between text-[10px] sm:text-[11px] font-mono text-[#94a39c] mt-1">
+              <span id="currentTimeLabel">0:00</span>
+              <span id="durationLabel">1:35</span>
+            </div>
+          </div>
+
+          <!-- Main Playback Controls -->
+          <div class="w-full flex items-center justify-between gap-2 mb-2.5 sm:mb-4">
+            <button
+              id="shuffleBtn"
+              type="button"
+              aria-label="シャッフル再生"
+              title="シャッフル"
+              class="p-2 sm:p-2.5 rounded-full text-[#94a39c] hover:text-amber-400 hover:bg-white/5 transition relative"
+            >
+              <i data-lucide="shuffle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+
+            <button
+              id="prevBtn"
+              type="button"
+              aria-label="前の曲"
+              title="前の曲"
+              class="p-2 sm:p-2.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+            >
+              <i data-lucide="skip-back" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            </button>
+
+            <button
+              id="playPauseBtn"
+              type="button"
+              aria-label="再生または一時停止"
+              class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white shadow-[0_0_22px_rgba(239,35,60,0.45)] flex items-center justify-center transition transform active:scale-95"
+            >
+              <i id="playIcon" data-lucide="play" class="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5"></i>
+            </button>
+
+            <button
+              id="nextBtn"
+              type="button"
+              aria-label="次の曲"
+              title="次の曲"
+              class="p-2 sm:p-2.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition"
+            >
+              <i data-lucide="skip-forward" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            </button>
+
+            <button
+              id="repeatBtn"
+              type="button"
+              aria-label="リピート切替"
+              title="リピート"
+              class="p-2 sm:p-2.5 rounded-full text-[#94a39c] hover:text-emerald-400 hover:bg-white/5 transition relative"
+            >
+              <i id="repeatIcon" data-lucide="repeat" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+              <span id="repeatBadge" class="hidden absolute -top-0.5 -right-0.5 text-[9px] font-black bg-emerald-500 text-black rounded-full w-4 h-4 flex items-center justify-center">1</span>
+            </button>
+          </div>
+
+          <!-- Volume & Speed Row -->
+          <div class="w-full flex items-center justify-between gap-3 pt-2.5 sm:pt-3.5 border-t border-white/10">
+            <div class="flex items-center gap-2 flex-1">
+              <button id="muteBtn" type="button" aria-label="ミュート切替" class="text-[#94a39c] hover:text-white transition">
+                <i id="volumeIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+              <input
+                id="volumeSlider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value="0.85"
+                aria-label="音量"
+                class="w-full max-w-[120px] sm:max-w-[140px] custom-slider"
+              >
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] sm:text-[11px] text-[#94a39c]">速度</span>
+              <button
+                id="speedBtn"
+                type="button"
+                class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] sm:text-xs font-mono font-bold text-amber-300 transition"
+              >
+                1.0x
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Play Count & Rank Stats Card (Always visible on desktop; shown in Library tab on mobile) -->
+        <div id="statsCard" class="hidden lg:block bg-[#0f1714]/95 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-red-500"></i>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#94a39c]">再生レコード</h3>
+            </div>
+            <button
+              id="resetStatsBtn"
+              type="button"
+              class="text-[11px] text-[#94a39c] hover:text-red-400 transition underline"
+            >
+              リセット
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center">
+              <div class="text-[10px] text-[#94a39c] mb-0.5">再生回数</div>
+              <div id="playCountDisplay" class="text-2xl font-black text-amber-400 font-mono">0</div>
+            </div>
+            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center">
+              <div class="text-[10px] text-[#94a39c] mb-0.5">ツッコミ回数</div>
+              <div id="gagCountDisplay" class="text-2xl font-black text-red-400 font-mono">0</div>
+            </div>
+            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center flex flex-col justify-center">
+              <div class="text-[10px] text-[#94a39c] mb-0.5">現在の称号</div>
+              <div id="rankTitleDisplay" class="font-brush text-sm sm:text-base font-bold text-emerald-400 truncate">観戦者</div>
+            </div>
+          </div>
+          <p id="rankHint" class="text-[11px] text-[#94a39c] mt-2.5 text-center">
+            再生ボタンを押して「いざ！雀神戦！」を聴こう！
+          </p>
+          <p id="nextRankInfo" class="text-[10px] text-amber-400/80 font-mono mt-1 text-center"></p>
+        </div>
+      </section>
+
+      <!-- Right Column: Synced Lyrics (5-line Focus / Full) & Playlist -->
+      <section id="panelRight" class="lg:col-span-7 flex-1 min-h-0 flex flex-col bg-[#0f1714]/95 border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden lg:max-h-[700px]">
+        <!-- Panel Header Tabs & Toggles -->
+        <div id="panelRightHeader" class="flex flex-wrap items-center justify-between gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-white/10 bg-[#121c18]">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button
+              id="desktopTabLyrics"
+              type="button"
+              class="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold bg-red-600/20 text-amber-300 border border-red-500/30 transition flex items-center gap-1.5"
+            >
+              <i data-lucide="mic-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              歌詞
+            </button>
+            <button
+              id="desktopTabPlaylist"
+              type="button"
+              class="hidden lg:flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#94a39c] hover:text-white border border-transparent transition items-center gap-1.5"
+            >
+              <i data-lucide="list-music" class="w-4 h-4"></i>
+              プレイリスト (全1曲)
+            </button>
+          </div>
+
+          <!-- Lyrics Toggles -->
+          <div id="lyricsControls" class="flex items-center gap-1.5">
+            <button
+              id="toggleLyricModeBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition"
+              title="前後2行の同期表示と全歌詞表示を切り替え"
+            >
+              前後2行
+            </button>
+            <button
+              id="toggleRubyBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 transition"
+              title="ルビ（ふりがな）表示切替"
+            >
+              ルビ ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Lyrics View -->
+        <div id="viewLyrics" class="flex-1 overflow-y-auto px-3 sm:px-6 py-2.5 sm:py-5 flex flex-col justify-center">
+          <div id="lyricsContainer" class="space-y-1 sm:space-y-1.5 w-full"></div>
+        </div>
+
+        <!-- Playlist / Queue View (The 1-Song Joke!) -->
+        <div id="viewPlaylist" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+          <!-- Mobile Search Bar inside Library Tab -->
+          <div class="md:hidden relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#94a39c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="mobileSearchInput"
+              type="text"
+              placeholder="曲を検索（全1曲）"
+              class="w-full bg-[#070b0a] border border-white/10 focus:border-amber-400/60 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-[#6b7d75] outline-none transition"
+            >
+          </div>
+
+          <!-- Playlist Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#16241f] to-[#1a1315] border border-white/10 rounded-2xl p-4">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400">OFFICIAL PLAYLIST</div>
+              <h3 class="font-brush text-lg sm:text-xl font-bold text-white mt-0.5">雀神戦 公式サウンドトラック（全1曲）</h3>
+              <p class="text-xs text-[#94a39c] mt-1">1曲 • 1分35秒 • これしか入っていません</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="playlistShuffleBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white flex items-center gap-1.5 transition"
+              >
+                <i data-lucide="shuffle" class="w-3.5 h-3.5 text-amber-400"></i>
+                シャッフル
+              </button>
+              <button
+                id="playlistPlayBtn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-500 text-xs font-bold text-white flex items-center gap-1.5 transition shadow-md"
+              >
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                再生
+              </button>
+            </div>
+          </div>
+
+          <!-- Track Table -->
+          <div>
+            <div class="grid grid-cols-12 text-[11px] font-bold text-[#94a39c] uppercase tracking-wider px-3 pb-2 border-b border-white/10">
+              <div class="col-span-1">#</div>
+              <div class="col-span-7">タイトル</div>
+              <div class="col-span-2 text-right">再生数</div>
+              <div class="col-span-2 text-right">時間</div>
+            </div>
+            <button
+              id="trackRowBtn"
+              type="button"
+              class="w-full text-left grid grid-cols-12 items-center px-3 py-3 mt-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 transition group"
+            >
+              <div class="col-span-1 font-mono text-sm font-bold text-amber-400" id="trackIndexIndicator">01</div>
+              <div class="col-span-7 flex items-center gap-3 min-w-0">
+                <img
+                  src="./assets/artwork.jpg"
+                  alt="thumb"
+                  class="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-white/10"
+                >
+                <div class="min-w-0">
+                  <div class="font-brush font-bold text-base text-white group-hover:text-amber-300 truncate">いざ！雀神戦！</div>
+                  <div class="text-xs text-[#94a39c] truncate">TOYOPI</div>
+                </div>
+              </div>
+              <div class="col-span-2 text-right font-mono text-xs text-amber-300" id="tablePlayCount">0</div>
+              <div class="col-span-2 text-right font-mono text-xs text-[#94a39c]">1:35</div>
+            </button>
+          </div>
+
+          <!-- Up Next Queue Gag -->
+          <div class="bg-[#070b0a]/80 border border-dashed border-white/15 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-[#94a39c] flex items-center gap-1.5">
+                <i data-lucide="list-end" class="w-4 h-4 text-emerald-400"></i>
+                次に再生（再生キュー）
+              </span>
+              <span id="queueRepeatHint" class="text-[11px] text-amber-400 font-semibold">リピートOFF</span>
+            </div>
+            <p id="queueDescription" class="text-xs text-[#94a39c] leading-relaxed">
+              次に再生される曲はありません。なぜならこのプレイヤーには「いざ！雀神戦！」の1曲しか入っていないからです。リピートをONにすると永遠に雀神戦が続きます。
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Shortcut Hint (Desktop only so mobile fits 1 screen) -->
+    <footer class="hidden lg:block text-center text-[11px] text-[#6b7d75] pb-1">
+      ショートカット: <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#94a39c]">Space</kbd> 再生/停止 ・
+      <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#94a39c]">S</kbd> シャッフル ・
+      <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#94a39c]">←/→</kbd> 5秒スキップ ・
+      <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[#94a39c]">M</kbd> ミュート
+    </footer>
+  </div>
+
+  <!-- Playful Toast Popup -->
+  <div
+    id="gagToast"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] sm:w-auto bg-gradient-to-r from-[#1f1215] via-[#261519] to-[#1a180d] border-2 border-amber-400/80 text-white px-4 py-3 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.85)] flex items-center gap-3"
+  >
+    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-base sm:text-lg flex-shrink-0" id="toastEmoji">
+      🀄
+    </div>
+    <div>
+      <div id="toastTitle" class="font-brush font-bold text-base sm:text-lg text-amber-300 tracking-wide">これ１曲だけだぜ</div>
+      <div id="toastSub" class="text-xs text-white/80 mt-0.5"></div>
+    </div>
+  </div>
+
+  <!-- In-Page Confirm Modal (Reset Stats) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121c18] border border-white/15 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 class="text-base font-black text-white mb-2">再生レコードをリセットしますか？</h3>
+      <p class="text-xs text-[#94a39c] mb-5 leading-relaxed">
+        これまでの再生回数・ツッコミ回数・称号が0に戻ります。（※曲数は1曲のまま変わりません）
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-white transition">
+          キャンセル
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition">
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install Guide Modal (for iOS Safari / browsers without native prompt) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121c18] border border-white/15 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <img src="./icons/icon-192.png" alt="JANSHIN PLAYER アイコン" class="w-12 h-12 rounded-xl border border-white/15">
+        <div>
+          <h3 class="text-base font-black text-white">アプリとしてインストール</h3>
+          <p class="text-[11px] text-[#94a39c]">ホーム画面から専用プレイヤーを起動できます</p>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-xs text-white/85 leading-relaxed bg-[#070b0a] border border-white/10 rounded-xl p-3.5 mb-4">
+        <p><span class="font-bold text-amber-300">iPhone / iPad (Safari):</span><br>画面下の共有ボタン（□↑）→「ホーム画面に追加」をタップ</p>
+        <p><span class="font-bold text-emerald-300">Android (Chrome):</span><br>右上のメニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」をタップ</p>
+        <p><span class="font-bold text-sky-300">PC (Chrome / Edge):</span><br>アドレスバー右端のインストールアイコンをクリック</p>
+      </div>
+      <div class="flex justify-end">
+        <button id="closeInstallModalBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-black transition">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Element with Embedded MP3 -->
+  <audio id="audioPlayer" preload="metadata" src="./assets/theme.mp3"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. Synchronized Lyrics Data (Extracted from いざ！雀神戦！ver2.mp4)
+    // =========================================================================
+    const LYRICS = [
+      { time: 0.0,  html: '♪ イントロ — いざ！雀神戦！ ♪', isInterlude: true },
+      { time: 5.5,  html: 'ポン！ポンポン！　チー！ポンポン！' },
+      { time: 7.7,  html: '<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！　ロン！' },
+      { time: 9.8,  html: 'ポン！ポンポン！　チー！ポンポン！' },
+      { time: 11.7, html: '<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！　ロン！' },
+      { time: 13.7, html: 'ポン！ポンポン！　チー！ポンポン！' },
+      { time: 15.6, html: '<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！　ロン！' },
+      { time: 17.4, html: 'ポン！ポンポン！　チー！ポンポン！' },
+      { time: 19.0, html: '<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！<ruby>清<rt>ちん</rt></ruby>！　ロン！' },
+      { time: 21.0, html: '♪ ギターリフ — いざ！雀神戦！ ♪', isInterlude: true },
+      { time: 27.3, html: 'いい大人が　夜な夜なファイト' },
+      { time: 30.8, html: '年に一度の　闇パーティー' },
+      { time: 34.0, html: 'コンフローレの　<ruby>雀士<rt>もうじゃ</rt></ruby>どもが' },
+      { time: 37.6, html: '楽器を捨てて　牌を掴む' },
+      { time: 41.3, html: 'サ館でお盛ん　牌の舞' },
+      { time: 44.6, html: '<ruby>四方<rt>しほう</rt></ruby>を囲むは　<ruby>底辺界隈<rt>ていへんかいわい</rt></ruby>' },
+      { time: 48.2, html: '<ruby>現役四年<rt>トンナンシャーペー</rt></ruby>　<ruby>留年三年<rt>ハクハツチュン</rt></ruby>' },
+      { time: 51.0, html: '血沸き　肉躍る' },
+      { time: 53.3, html: '悪魔と　睡魔' },
+      { time: 57.3, html: '<ruby>野心<rt>やしん</rt></ruby>からの<ruby>慢心<rt>まんしん</rt></ruby>からの　<ruby>「飛び」<rt>Jumping</rt></ruby>からのジャンキー' },
+      { time: 60.6, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Juckpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
+      { time: 64.0, html: '<ruby>野心<rt>やしん</rt></ruby>からの<ruby>慢心<rt>まんしん</rt></ruby>からの　<ruby>「飛び」<rt>Jumping</rt></ruby>からのジャンキー' },
+      { time: 67.5, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Juckpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
+      { time: 70.8, html: 'いざ　いざ　いざ' },
+      { time: 72.7, html: '雀神戦' },
+      { time: 76.5, html: 'いざ　いざ　いざ' },
+      { time: 78.0, html: '雀神戦' },
+      { time: 79.8, html: 'いざ　いざ　いざ' },
+      { time: 81.6, html: '（オイ！ オイ！ オイ！ オイ！）', isInterlude: true },
+      { time: 83.6, html: 'いざ　いざ　いざ' },
+      { time: 85.5, html: '雀神戦' },
+      { time: 89.5, html: '♪ アウトロ — Lyrics &amp; Music by TOYOPI ♪', isInterlude: true }
+    ];
+
+    // =========================================================================
+    // 2. Playful Gag Lines & Ranks
+    // =========================================================================
+    const SHUFFLE_GAGS = [
+      { title: 'これ１曲だけだぜ', sub: 'シャッフルしても次も「いざ！雀神戦！」だぜ！', emoji: '🀄' },
+      { title: 'これ１曲だけだぜ', sub: '何回押しても１曲しか入ってないぜ！', emoji: '😏' },
+      { title: 'これ１曲だけだぜ', sub: 'シャッフル結果：1位 いざ！雀神戦！（全1曲）', emoji: '🎲' },
+      { title: 'これ１曲だけだぜ', sub: '牌は混ぜられても、曲は混ぜられないぜ…', emoji: '🔥' },
+      { title: 'これ１曲だけだぜ', sub: 'お前、さてはシャッフルボタン押したいだけだな？', emoji: '⚡' }
+    ];
+
+    const RANKS = [
+      { min: 0,   title: '観戦者',               hint: 'まずは再生ボタンを押して雀卓に着こう！' },
+      { min: 1,   title: '新米雀士',             hint: 'いい大人が夜な夜なファイト開始！' },
+      { min: 3,   title: 'ポンチー見習い',       hint: 'ポン！ポンポン！チー！ポンポン！が頭から離れない' },
+      { min: 5,   title: '清一色志願者',         hint: '清！清！清！ロン！の快感を覚え始めた' },
+      { min: 10,  title: '楽器を捨てた者',       hint: 'コンフローレの雀士どもが楽器を捨てて牌を掴む…' },
+      { min: 20,  title: 'サ館の常連',           hint: 'サ館でお盛ん 牌の舞！もう帰れないぜ' },
+      { min: 35,  title: '底辺界隈の猛者',       hint: '四方を囲むは底辺界隈。血沸き肉躍る！' },
+      { min: 50,  title: '闇パーティー主催者',   hint: '年に一度どころか毎日が闇パーティーだぜ' },
+      { min: 75,  title: '現役四年・留年三年',   hint: 'トンナンシャーペー ハクハツチュン！単位より牌！' },
+      { min: 100, title: '悪魔と睡魔の相棒',     hint: '深夜の眠気すらギターリフで吹き飛ばす百戦錬磨' },
+      { min: 150, title: '飛びからのジャンキー', hint: '野心からの慢心からの「飛び」でも止まらない！' },
+      { min: 200, title: '邪道ジャックポット',   hint: '邪心からの邪道からの「親連荘」が止まらないぜ' },
+      { min: 300, title: '東風戦の鬼',           hint: '300回突破！もはや体内のBGMが常に雀神戦' },
+      { min: 450, title: '半荘の支配者',         hint: 'TOYOPIの魂と完全にシンクロし始めた領域' },
+      { min: 600, title: '国士無双十三面',       hint: '1曲しかないプレイヤーをここまで愛する変態（褒め言葉）' },
+      { min: 777, title: 'フィーバー雀豪',       hint: '777回達成！役満級の豪運と雀神戦愛！' },
+      { min: 900, title: '雀神戦の生き証人',     hint: '伝説の領域まであとわずか…！' },
+      { min: 999, title: '伝説の雀神',           hint: '999回達成！！いざ！雀神戦！を完全に極めし神！' }
+    ];
+
+    const SPEEDS = [0.75, 1.0, 1.25, 1.5];
+
+    // =========================================================================
+    // 3. State & Persistent Storage
+    // =========================================================================
+    const STORAGE_KEY = 'janshinsen_player_state_v1';
+    const state = {
+      playCount: 0,
+      gagCount: 0,
+      shuffleClickIndex: 0,
+      liked: false,
+      repeatMode: 'off', // 'off' | 'one' | 'all'
+      speedIndex: 1,
+      showRuby: true,
+      lyricMode: 'focus', // 'focus' (前後2行・計5行) | 'full' (全歌詞)
+      activeTab: 'lyrics', // 'lyrics' | 'playlist'
+      mobileTab: 'main', // 'main' (1画面: プレイヤー+前後2行歌詞) | 'library' (曲リスト+レコード)
+      countedCurrentRun: false,
+      activeLyricIdx: 0
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.playCount === 'number') state.playCount = parsed.playCount;
+        if (typeof parsed.gagCount === 'number') state.gagCount = parsed.gagCount;
+        if (typeof parsed.liked === 'boolean') state.liked = parsed.liked;
+      } catch (e) {
+        // Ignore storage errors in sandbox
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          playCount: state.playCount,
+          gagCount: state.gagCount,
+          liked: state.liked
+        }));
+      } catch (e) {
+        // Ignore storage errors in sandbox
+      }
+    }
+
+    // =========================================================================
+    // 4. DOM Elements
+    // =========================================================================
+    const audio = document.getElementById('audioPlayer');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const randomTopBtn = document.getElementById('randomTopBtn');
+    const playlistShuffleBtn = document.getElementById('playlistShuffleBtn');
+    const playlistPlayBtn = document.getElementById('playlistPlayBtn');
+    const trackRowBtn = document.getElementById('trackRowBtn');
+    const repeatBtn = document.getElementById('repeatBtn');
+    const repeatBadge = document.getElementById('repeatBadge');
+    const likeBtn = document.getElementById('likeBtn');
+    const seekSlider = document.getElementById('seekSlider');
+    const currentTimeLabel = document.getElementById('currentTimeLabel');
+    const durationLabel = document.getElementById('durationLabel');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const muteBtn = document.getElementById('muteBtn');
+    const speedBtn = document.getElementById('speedBtn');
+    const artworkWrapper = document.getElementById('artworkWrapper');
+    const liveDot = document.getElementById('liveDot');
+    const statusLabel = document.getElementById('statusLabel');
+    const mobileLiveDot = document.getElementById('mobileLiveDot');
+    const mobileStatusLabel = document.getElementById('mobileStatusLabel');
+    const mobilePlayCount = document.getElementById('mobilePlayCount');
+
+    const playerMainCard = document.getElementById('playerMainCard');
+    const statsCard = document.getElementById('statsCard');
+    const playCountDisplay = document.getElementById('playCountDisplay');
+    const tablePlayCount = document.getElementById('tablePlayCount');
+    const gagCountDisplay = document.getElementById('gagCountDisplay');
+    const rankTitleDisplay = document.getElementById('rankTitleDisplay');
+    const rankHint = document.getElementById('rankHint');
+    const nextRankInfo = document.getElementById('nextRankInfo');
+
+    const lyricsContainer = document.getElementById('lyricsContainer');
+    const toggleRubyBtn = document.getElementById('toggleRubyBtn');
+    const toggleLyricModeBtn = document.getElementById('toggleLyricModeBtn');
+    const lyricsControls = document.getElementById('lyricsControls');
+
+    const desktopTabLyrics = document.getElementById('desktopTabLyrics');
+    const desktopTabPlaylist = document.getElementById('desktopTabPlaylist');
+    const viewLyrics = document.getElementById('viewLyrics');
+    const viewPlaylist = document.getElementById('viewPlaylist');
+    const queueRepeatHint = document.getElementById('queueRepeatHint');
+    const queueDescription = document.getElementById('queueDescription');
+
+    const tabMainBtn = document.getElementById('tabMainBtn');
+    const tabLibraryBtn = document.getElementById('tabLibraryBtn');
+    const panelPlayer = document.getElementById('panelPlayer');
+    const panelRight = document.getElementById('panelRight');
+    const panelRightHeader = document.getElementById('panelRightHeader');
+
+    const searchInput = document.getElementById('searchInput');
+    const mobileSearchInput = document.getElementById('mobileSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const searchBanner = document.getElementById('searchBanner');
+    const searchBannerText = document.getElementById('searchBannerText');
+    const dismissSearchBanner = document.getElementById('dismissSearchBanner');
+
+    const gagToast = document.getElementById('gagToast');
+    const toastEmoji = document.getElementById('toastEmoji');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastSub = document.getElementById('toastSub');
+
+    const resetStatsBtn = document.getElementById('resetStatsBtn');
+    const resetModal = document.getElementById('resetModal');
+    const cancelResetBtn = document.getElementById('cancelResetBtn');
+    const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+    const visualizerCanvas = document.getElementById('visualizerCanvas');
+    const vizCtx = visualizerCanvas.getContext('2d');
+
+    // =========================================================================
+    // 5. Web Audio API Visualizer
+    // =========================================================================
+    let audioCtx = null;
+    let analyser = null;
+    let dataArray = null;
+    let vizRafId = null;
+
+    function initAudioGraph() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.78;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch (e) {
+        analyser = null;
+      }
+    }
+
+    function drawVisualizer() {
+      const w = visualizerCanvas.width = visualizerCanvas.clientWidth * (window.devicePixelRatio || 1);
+      const h = visualizerCanvas.height = visualizerCanvas.clientHeight * (window.devicePixelRatio || 1);
+      vizCtx.clearRect(0, 0, w, h);
+
+      const barCount = window.innerWidth < 1024 ? 14 : 24;
+      const gap = 2.5 * (window.devicePixelRatio || 1);
+      const barWidth = Math.max(2, (w - gap * (barCount + 1)) / barCount);
+
+      if (analyser && !audio.paused) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+
+      for (let i = 0; i < barCount; i++) {
+        let value = 0;
+        if (analyser && !audio.paused && dataArray) {
+          value = dataArray[i] / 255;
+        } else if (!audio.paused) {
+          value = 0.25 + 0.35 * Math.abs(Math.sin(Date.now() * 0.006 + i * 0.5));
+        } else {
+          value = 0.05;
+        }
+        const barH = Math.max(3, value * (h * 0.85));
+        const x = gap + i * (barWidth + gap);
+        const y = h - barH;
+
+        const grad = vizCtx.createLinearGradient(0, h, 0, y);
+        grad.addColorStop(0, 'rgba(239, 35, 60, 0.92)');
+        grad.addColorStop(0.6, 'rgba(245, 183, 0, 0.92)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+        vizCtx.fillStyle = grad;
+        vizCtx.fillRect(x, y, barWidth, barH);
+      }
+
+      if (!audio.paused) {
+        vizRafId = requestAnimationFrame(drawVisualizer);
+      }
+    }
+
+    // =========================================================================
+    // 6. Helper Functions & UI Rendering
+    // =========================================================================
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    let toastTimer = null;
+    function showToast(title, sub = '', emoji = '🀄', incrementGag = false) {
+      if (incrementGag) {
+        state.gagCount += 1;
+        saveState();
+        renderStats();
+      }
+      toastEmoji.textContent = emoji;
+      toastTitle.textContent = title;
+      toastSub.textContent = sub;
+      toastSub.classList.toggle('hidden', !sub);
+
+      gagToast.classList.remove('hidden', 'toast-visible');
+      void gagToast.offsetWidth;
+      gagToast.classList.add('toast-visible');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        gagToast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function triggerShake(el) {
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    function renderStats() {
+      playCountDisplay.textContent = String(state.playCount);
+      tablePlayCount.textContent = String(state.playCount);
+      mobilePlayCount.textContent = String(state.playCount);
+      gagCountDisplay.textContent = String(state.gagCount);
+
+      let currentIdx = 0;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (state.playCount >= RANKS[i].min) currentIdx = i;
+      }
+      const currentRank = RANKS[currentIdx];
+      const nextRank = RANKS[currentIdx + 1] || null;
+      rankTitleDisplay.textContent = currentRank.title;
+      rankHint.textContent = currentRank.hint;
+      if (nextRankInfo) {
+        if (nextRank) {
+          const remain = nextRank.min - state.playCount;
+          nextRankInfo.textContent = `次の称号「${nextRank.title}」まであと ${remain} 回`;
+        } else {
+          nextRankInfo.textContent = '★ 最高称号「伝説の雀神」到達 ★';
+        }
+      }
+    }
+
+    function renderLike() {
+      if (state.liked) {
+        likeBtn.classList.add('text-red-500', 'bg-red-500/15', 'border-red-500/40');
+        likeBtn.classList.remove('text-[#94a39c]');
+        likeBtn.innerHTML = '<i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>';
+      } else {
+        likeBtn.classList.remove('text-red-500', 'bg-red-500/15', 'border-red-500/40');
+        likeBtn.classList.add('text-[#94a39c]');
+        likeBtn.innerHTML = '<i data-lucide="heart" class="w-4 h-4 sm:w-5 sm:h-5"></i>';
+      }
+      lucide.createIcons();
+    }
+
+    function renderRepeat() {
+      if (state.repeatMode === 'off') {
+        repeatBtn.classList.remove('text-emerald-400', 'bg-emerald-500/15');
+        repeatBtn.classList.add('text-[#94a39c]');
+        repeatBadge.classList.add('hidden');
+        audio.loop = false;
+        queueRepeatHint.textContent = 'リピートOFF';
+        queueDescription.textContent = '次に再生される曲はありません。なぜならこのプレイヤーには「いざ！雀神戦！」の1曲しか入っていないからです。リピートをONにすると永遠に雀神戦が続きます。';
+      } else if (state.repeatMode === 'one') {
+        repeatBtn.classList.add('text-emerald-400', 'bg-emerald-500/15');
+        repeatBtn.classList.remove('text-[#94a39c]');
+        repeatBadge.textContent = '1';
+        repeatBadge.classList.remove('hidden');
+        audio.loop = false;
+        queueRepeatHint.textContent = '1曲リピート中';
+        queueDescription.textContent = '次に再生：いざ！雀神戦！ — 終わらない雀神戦ループに突入しています。';
+      } else {
+        repeatBtn.classList.add('text-emerald-400', 'bg-emerald-500/15');
+        repeatBtn.classList.remove('text-[#94a39c]');
+        repeatBadge.textContent = '全';
+        repeatBadge.classList.remove('hidden');
+        audio.loop = false;
+        queueRepeatHint.textContent = '全曲リピート中（＝1曲）';
+        queueDescription.textContent = '次に再生：いざ！雀神戦！ — 全曲リピートですが、全1曲なので1曲リピートと完全に同じ結果になります。';
+      }
+    }
+
+    function renderPlayState() {
+      const isPlaying = !audio.paused;
+      if (isPlaying) {
+        playPauseBtn.innerHTML = '<i data-lucide="pause" class="w-6 h-6 sm:w-7 sm:h-7 fill-current"></i>';
+        artworkWrapper.classList.add('artwork-playing');
+        liveDot.className = 'w-2 h-2 rounded-full bg-red-500 animate-ping';
+        mobileLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-red-500 animate-ping';
+        statusLabel.textContent = 'NOW PLAYING';
+        mobileStatusLabel.textContent = 'PLAYING';
+        statusLabel.classList.add('text-amber-300');
+        mobileStatusLabel.classList.add('text-amber-300');
+        if (vizRafId) cancelAnimationFrame(vizRafId);
+        drawVisualizer();
+      } else {
+        playPauseBtn.innerHTML = '<i data-lucide="play" class="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5"></i>';
+        artworkWrapper.classList.remove('artwork-playing');
+        liveDot.className = 'w-2 h-2 rounded-full bg-emerald-500/60';
+        mobileLiveDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500/60';
+        const st = audio.currentTime > 0 ? 'PAUSED' : 'STANDBY';
+        statusLabel.textContent = st;
+        mobileStatusLabel.textContent = st;
+        statusLabel.classList.remove('text-amber-300');
+        mobileStatusLabel.classList.remove('text-amber-300');
+        if (vizRafId) cancelAnimationFrame(vizRafId);
+        drawVisualizer();
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6b. Lyrics Rendering: Focus Mode (Prev 2 + Current + Next 2) & Full Mode
+    // =========================================================================
+    function bindLyricClickHandlers() {
+      lyricsContainer.querySelectorAll('.lyric-line').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetTime = parseFloat(btn.getAttribute('data-time'));
+          if (isFinite(targetTime)) {
+            audio.currentTime = targetTime;
+            if (audio.paused) {
+              playAudio();
+            }
+            updateActiveLyric(true);
+          }
+        });
+      });
+    }
+
+    function renderLyricsView(forceRender = false) {
+      const activeIdx = state.activeLyricIdx;
+
+      if (state.lyricMode === 'focus') {
+        // Show 5-line window centered on activeIdx: [active-2, active-1, active, active+1, active+2]
+        // Clamp window at start/end so 5 lines stay stably visible without jumping layout
+        let start = activeIdx - 2;
+        let end = activeIdx + 2;
+        if (start < 0) {
+          end = Math.min(LYRICS.length - 1, end + (-start));
+          start = 0;
+        }
+        if (end >= LYRICS.length) {
+          start = Math.max(0, start - (end - (LYRICS.length - 1)));
+          end = LYRICS.length - 1;
+        }
+
+        viewLyrics.classList.add('justify-center');
+        viewLyrics.classList.remove('justify-start');
+
+        const slice = [];
+        for (let i = start; i <= end; i++) {
+          const line = LYRICS[i];
+          const dist = Math.abs(i - activeIdx);
+          let stateCls = 'near-2 text-xs sm:text-sm';
+          if (dist === 0) {
+            stateCls = 'active text-sm sm:text-xl font-black py-2 sm:py-3';
+          } else if (dist === 1) {
+            stateCls = 'near-1 text-xs sm:text-base font-bold py-1.5 sm:py-2';
+          } else {
+            stateCls = 'near-2 text-[11px] sm:text-sm font-semibold py-1 sm:py-1.5';
+          }
+          const interludeCls = line.isInterlude ? 'italic' : '';
+          slice.push(`
+            <button
+              type="button"
+              data-idx="${i}"
+              data-time="${line.time}"
+              class="lyric-line ${stateCls} ${interludeCls} w-full text-left px-3 sm:px-4 rounded-xl hover:bg-white/5 flex items-baseline gap-2.5 sm:gap-3 cursor-pointer"
+            >
+              <span class="font-mono text-[10px] sm:text-[11px] ${dist === 0 ? 'text-amber-400' : 'text-[#6b7d75]'} w-8 flex-shrink-0">${formatTime(line.time)}</span>
+              <span class="font-brush leading-snug sm:leading-relaxed">${line.html}</span>
+            </button>
+          `);
+        }
+        lyricsContainer.innerHTML = slice.join('');
+        bindLyricClickHandlers();
+      } else {
+        // Full lyrics mode
+        viewLyrics.classList.remove('justify-center');
+        viewLyrics.classList.add('justify-start');
+
+        if (forceRender || lyricsContainer.children.length !== LYRICS.length) {
+          lyricsContainer.innerHTML = LYRICS.map((line, idx) => `
+            <button
+              type="button"
+              data-idx="${idx}"
+              data-time="${line.time}"
+              class="lyric-line upcoming w-full text-left px-3 py-2 rounded-xl hover:bg-white/5 flex items-baseline gap-2.5 cursor-pointer ${line.isInterlude ? 'text-xs italic opacity-75' : 'text-sm sm:text-lg font-bold'}"
+            >
+              <span class="font-mono text-[10px] sm:text-[11px] text-[#6b7d75] w-8 flex-shrink-0">${formatTime(line.time)}</span>
+              <span class="font-brush leading-relaxed">${line.html}</span>
+            </button>
+          `).join('');
+          bindLyricClickHandlers();
+        }
+
+        const nodes = lyricsContainer.querySelectorAll('.lyric-line');
+        nodes.forEach((node, idx) => {
+          node.classList.remove('active', 'past', 'upcoming', 'near-1', 'near-2');
+          if (idx === activeIdx) node.classList.add('active');
+          else if (idx < activeIdx) node.classList.add('past');
+          else node.classList.add('upcoming');
+        });
+      }
+    }
+
+    function updateActiveLyric(forceRender = false) {
+      const t = audio.currentTime;
+      let activeIdx = 0;
+      for (let i = 0; i < LYRICS.length; i++) {
+        if (t >= LYRICS[i].time) activeIdx = i;
+        else break;
+      }
+
+      if (activeIdx !== state.activeLyricIdx || forceRender) {
+        state.activeLyricIdx = activeIdx;
+        renderLyricsView(forceRender);
+      }
+    }
+
+    function updateTabsUI() {
+      const isDesktop = window.innerWidth >= 1024;
+
+      if (isDesktop) {
+        panelPlayer.classList.remove('hidden');
+        playerMainCard.classList.remove('hidden');
+        panelRight.classList.remove('hidden');
+        panelRightHeader.classList.remove('hidden');
+        statsCard.classList.remove('hidden');
+        statsCard.classList.add('lg:block');
+
+        if (state.activeTab === 'lyrics') {
+          desktopTabLyrics.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-red-600/20 text-amber-300 border border-red-500/30 transition flex items-center gap-1.5';
+          desktopTabPlaylist.className = 'hidden lg:flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#94a39c] hover:text-white border border-transparent transition items-center gap-1.5';
+          viewLyrics.classList.remove('hidden');
+          viewPlaylist.classList.add('hidden');
+          lyricsControls.classList.remove('hidden');
+        } else {
+          desktopTabPlaylist.className = 'hidden lg:flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-red-600/20 text-amber-300 border border-red-500/30 transition items-center gap-1.5';
+          desktopTabLyrics.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#94a39c] hover:text-white border border-transparent transition flex items-center gap-1.5';
+          viewLyrics.classList.add('hidden');
+          viewPlaylist.classList.remove('hidden');
+          lyricsControls.classList.add('hidden');
+        }
+      } else {
+        const activeCls = 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-gradient-to-r from-red-600 to-amber-600 text-white transition flex items-center justify-center gap-1.5';
+        const idleCls = 'flex-1 py-1.5 text-xs font-bold rounded-lg text-[#94a39c] hover:text-white transition flex items-center justify-center gap-1.5';
+        tabMainBtn.className = state.mobileTab === 'main' ? activeCls : idleCls;
+        tabLibraryBtn.className = state.mobileTab === 'library' ? activeCls : idleCls;
+
+        if (state.mobileTab === 'main') {
+          // 1-screen mobile view: Player + 5-line synced lyrics together!
+          panelPlayer.classList.remove('hidden');
+          playerMainCard.classList.remove('hidden');
+          panelRight.classList.remove('hidden');
+          panelRightHeader.classList.remove('hidden');
+          statsCard.classList.add('hidden');
+          viewLyrics.classList.remove('hidden');
+          viewPlaylist.classList.add('hidden');
+          lyricsControls.classList.remove('hidden');
+        } else {
+          // Library & Stats tab on mobile
+          panelPlayer.classList.remove('hidden');
+          playerMainCard.classList.add('hidden');
+          statsCard.classList.remove('hidden');
+          panelRight.classList.remove('hidden');
+          panelRightHeader.classList.add('hidden');
+          viewLyrics.classList.add('hidden');
+          viewPlaylist.classList.remove('hidden');
+          lyricsControls.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. Playback Actions
+    // =========================================================================
+    function incrementPlayCount() {
+      state.playCount += 1;
+      state.countedCurrentRun = true;
+      saveState();
+      renderStats();
+    }
+
+    function playAudio() {
+      initAudioGraph();
+      if (!state.countedCurrentRun) {
+        incrementPlayCount();
+      }
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          showToast('再生できませんでした', 'もう一度再生ボタンを押してください', '⚠️');
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      if (audio.paused) {
+        playAudio();
+      } else {
+        audio.pause();
+      }
+    }
+
+    function handleShuffleOrRandom(triggerEl, isRandomBtn = false) {
+      triggerShake(triggerEl);
+      const gag = SHUFFLE_GAGS[state.shuffleClickIndex % SHUFFLE_GAGS.length];
+      state.shuffleClickIndex += 1;
+      const sub = isRandomBtn && state.shuffleClickIndex === 1
+        ? 'ランダム選曲の結果：「いざ！雀神戦！」が選ばれました！'
+        : gag.sub;
+      showToast(gag.title, sub, gag.emoji, true);
+    }
+
+    // =========================================================================
+    // 8. Event Listeners
+    // =========================================================================
+    playPauseBtn.addEventListener('click', togglePlayPause);
+
+    playlistPlayBtn.addEventListener('click', () => {
+      if (audio.paused) playAudio();
+      else {
+        audio.currentTime = 0;
+        state.countedCurrentRun = false;
+        playAudio();
+      }
+    });
+
+    trackRowBtn.addEventListener('click', () => {
+      audio.currentTime = 0;
+      state.countedCurrentRun = false;
+      playAudio();
+    });
+
+    shuffleBtn.addEventListener('click', () => handleShuffleOrRandom(shuffleBtn, false));
+    playlistShuffleBtn.addEventListener('click', () => handleShuffleOrRandom(playlistShuffleBtn, false));
+    randomTopBtn.addEventListener('click', () => {
+      handleShuffleOrRandom(randomTopBtn, true);
+      if (audio.paused) {
+        playAudio();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      triggerShake(prevBtn);
+      audio.currentTime = 0;
+      showToast('これ１曲だけだぜ', '前の曲はないので「いざ！雀神戦！」の頭に戻したぜ！', '⏮️', true);
+      updateActiveLyric(true);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      triggerShake(nextBtn);
+      audio.currentTime = 0;
+      showToast('これ１曲だけだぜ', '次の曲も「いざ！雀神戦！」だぜ！', '⏭️', true);
+      if (!audio.paused) {
+        state.countedCurrentRun = false;
+        playAudio();
+      }
+      updateActiveLyric(true);
+    });
+
+    repeatBtn.addEventListener('click', () => {
+      if (state.repeatMode === 'off') {
+        state.repeatMode = 'one';
+        showToast('1曲リピート ON', '永遠に「いざ！雀神戦！」が流れ続けるぜ！', '🔁');
+      } else if (state.repeatMode === 'one') {
+        state.repeatMode = 'all';
+        showToast('全曲リピート ON', '…といっても全1曲だから1曲リピートと同じだぜ！', '♾️', true);
+      } else {
+        state.repeatMode = 'off';
+        showToast('リピート OFF', '1回聴き終わったら静かに止まるぜ', '⏹️');
+      }
+      renderRepeat();
+    });
+
+    likeBtn.addEventListener('click', () => {
+      state.liked = !state.liked;
+      saveState();
+      renderLike();
+      if (state.liked) {
+        showToast('お気に入り登録！', '唯一の1曲を愛してくれてありがとうだぜ！', '❤️');
+      } else {
+        showToast('お気に入り解除', 'ツンデレだな…また押したくなるぜ', '💔');
+      }
+    });
+
+    // Audio Events
+    audio.addEventListener('loadedmetadata', () => {
+      if (isFinite(audio.duration)) {
+        seekSlider.max = audio.duration;
+        durationLabel.textContent = formatTime(audio.duration);
+      }
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (isFinite(audio.duration)) {
+        seekSlider.max = audio.duration;
+        seekSlider.value = audio.currentTime;
+        currentTimeLabel.textContent = formatTime(audio.currentTime);
+        durationLabel.textContent = formatTime(audio.duration);
+      }
+      updateActiveLyric(false);
+    });
+
+    audio.addEventListener('play', renderPlayState);
+    audio.addEventListener('pause', renderPlayState);
+
+    audio.addEventListener('ended', () => {
+      state.countedCurrentRun = false;
+      if (state.repeatMode === 'one' || state.repeatMode === 'all') {
+        audio.currentTime = 0;
+        playAudio();
+      } else {
+        renderPlayState();
+      }
+    });
+
+    seekSlider.addEventListener('input', () => {
+      audio.currentTime = parseFloat(seekSlider.value);
+      currentTimeLabel.textContent = formatTime(audio.currentTime);
+      updateActiveLyric(true);
+    });
+
+    // Volume & Mute
+    audio.volume = parseFloat(volumeSlider.value);
+    function updateVolumeIcon() {
+      const v = audio.muted ? 0 : audio.volume;
+      let iconName = 'volume-2';
+      if (v === 0) iconName = 'volume-x';
+      else if (v < 0.5) iconName = 'volume-1';
+      muteBtn.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    }
+
+    volumeSlider.addEventListener('input', () => {
+      audio.volume = parseFloat(volumeSlider.value);
+      audio.muted = audio.volume === 0;
+      updateVolumeIcon();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      updateVolumeIcon();
+    });
+
+    // Playback Speed
+    speedBtn.addEventListener('click', () => {
+      state.speedIndex = (state.speedIndex + 1) % SPEEDS.length;
+      const rate = SPEEDS[state.speedIndex];
+      audio.playbackRate = rate;
+      speedBtn.textContent = rate.toFixed(rate === 1 ? 1 : 2).replace(/0$/, '') + 'x';
+      showToast(`再生速度 ${speedBtn.textContent}`, rate > 1 ? '倍速でさらにヒートアップだぜ！' : rate < 1 ? 'じっくり歌詞を噛み締めるぜ…' : '通常スピードに戻したぜ！', '⚡');
+    });
+
+    // Lyrics Controls
+    toggleRubyBtn.addEventListener('click', () => {
+      state.showRuby = !state.showRuby;
+      lyricsContainer.classList.toggle('hide-ruby', !state.showRuby);
+      toggleRubyBtn.textContent = state.showRuby ? 'ルビ ON' : 'ルビ OFF';
+      toggleRubyBtn.classList.toggle('opacity-50', !state.showRuby);
+    });
+
+    toggleLyricModeBtn.addEventListener('click', () => {
+      state.lyricMode = state.lyricMode === 'focus' ? 'full' : 'focus';
+      toggleLyricModeBtn.textContent = state.lyricMode === 'focus' ? '前後2行' : '全歌詞';
+      if (state.lyricMode === 'focus') {
+        toggleLyricModeBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition';
+      } else {
+        toggleLyricModeBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/10 text-white border border-white/20 hover:bg-white/15 transition';
+      }
+      renderLyricsView(true);
+    });
+
+    // Tab Switching
+    desktopTabLyrics.addEventListener('click', () => {
+      state.activeTab = 'lyrics';
+      updateTabsUI();
+    });
+    desktopTabPlaylist.addEventListener('click', () => {
+      state.activeTab = 'playlist';
+      updateTabsUI();
+    });
+    tabMainBtn.addEventListener('click', () => {
+      state.mobileTab = 'main';
+      state.activeTab = 'lyrics';
+      updateTabsUI();
+    });
+    tabLibraryBtn.addEventListener('click', () => {
+      state.mobileTab = 'library';
+      state.activeTab = 'playlist';
+      updateTabsUI();
+    });
+    window.addEventListener('resize', updateTabsUI);
+
+    // Search Gag (Desktop & Mobile)
+    function handleSearchQuery(q) {
+      const trimmed = q.trim();
+      if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', !trimmed);
+      if (trimmed) {
+        searchBannerText.textContent = `「${trimmed}」の検索結果：これ１曲だけだぜ！どうせ「いざ！雀神戦！」しか入ってないぜ！`;
+        searchBanner.classList.remove('hidden');
+      } else {
+        searchBanner.classList.add('hidden');
+      }
+    }
+    searchInput.addEventListener('input', () => handleSearchQuery(searchInput.value));
+    if (mobileSearchInput) {
+      mobileSearchInput.addEventListener('input', () => handleSearchQuery(mobileSearchInput.value));
+    }
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      if (mobileSearchInput) mobileSearchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      searchBanner.classList.add('hidden');
+    });
+    dismissSearchBanner.addEventListener('click', () => {
+      searchBanner.classList.add('hidden');
+    });
+
+    // Reset Modal
+    resetStatsBtn.addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+    });
+    cancelResetBtn.addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+    });
+    confirmResetBtn.addEventListener('click', () => {
+      state.playCount = 0;
+      state.gagCount = 0;
+      state.shuffleClickIndex = 0;
+      state.countedCurrentRun = false;
+      saveState();
+      renderStats();
+      resetModal.classList.add('hidden');
+      showToast('レコードをリセットしたぜ', 'また1回目から聴き直そう！', '🔄');
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement === searchInput || document.activeElement === mobileSearchInput) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === 's' || e.key === 'S') {
+        handleShuffleOrRandom(shuffleBtn, false);
+      } else if (e.key === 'm' || e.key === 'M') {
+        audio.muted = !audio.muted;
+        updateVolumeIcon();
+      } else if (e.code === 'ArrowRight') {
+        audio.currentTime = Math.min(audio.duration || 95.4, audio.currentTime + 5);
+      } else if (e.code === 'ArrowLeft') {
+        audio.currentTime = Math.max(0, audio.currentTime - 5);
+      }
+    });
+
+    // =========================================================================
+    // 9. Initialize App
+    // =========================================================================
+    loadState();
+    renderStats();
+    renderLike();
+    renderRepeat();
+    renderPlayState();
+    updateVolumeIcon();
+    updateTabsUI();
+    renderLyricsView(true);
+    lucide.createIcons();
+
+    // =========================================================================
+    // 10. PWA Install Prompt, Service Worker & Media Session API
+    // =========================================================================
+    const installAppBtn = document.getElementById('installAppBtn');
+    const installModal = document.getElementById('installModal');
+    const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
+    let deferredInstallPrompt = null;
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && installAppBtn) {
+      installAppBtn.classList.add('hidden');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) installAppBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.classList.add('hidden');
+      showToast('インストール完了！', 'ホーム画面からいつでも雀神戦を聴けるぜ！', '📱');
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+          }
+        } else if (installModal) {
+          installModal.classList.remove('hidden');
+        }
+      });
+    }
+
+    if (closeInstallModalBtn && installModal) {
+      closeInstallModalBtn.addEventListener('click', () => {
+        installModal.classList.add('hidden');
+      });
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) installModal.classList.add('hidden');
+      });
+    }
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'いざ！雀神戦！',
+        artist: 'TOYOPI',
+        album: '雀神戦 公式メインテーマ（全1曲）',
+        artwork: [
+          { src: './icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: './icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: './assets/artwork.jpg', sizes: '1024x1024', type: 'image/jpeg' }
+        ]
+      });
+      navigator.mediaSession.setActionHandler('play', () => playAudio());
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        audio.currentTime = 0;
+        updateActiveLyric(true);
+      });
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        audio.currentTime = 0;
+        if (!audio.paused) {
+          state.countedCurrentRun = false;
+          playAudio();
+        }
+        updateActiveLyric(true);
+      });
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
