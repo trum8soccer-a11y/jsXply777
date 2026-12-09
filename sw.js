@@ -1,4 +1,4 @@
-const CACHE_NAME = 'janshinsen-player-v6';
+const CACHE_NAME = 'janshinsen-player-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './favicon.ico',
   './assets/artwork.jpg',
   './assets/theme.mp3',
+  './assets/karaoke.mp3',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

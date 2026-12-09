@@ -268,12 +268,12 @@
 
       <!-- Left Column: Player Card (+ Desktop Stats Card) -->
       <section id="panelPlayer" class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-4 flex-shrink-0">
-        <div id="playerMainCard" class="bg-[#0f1714]/95 border border-white/10 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 flex flex-col items-center shadow-2xl relative overflow-hidden">
+        <div id="playerMainCard" class="bg-[#0f1714]/95 border border-white/10 rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 lg:p-5 flex flex-col items-center shadow-2xl relative overflow-hidden">
           <!-- Subtle Top Accent Strip -->
           <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 via-amber-400 to-red-600"></div>
 
           <!-- Desktop Status Row -->
-          <div class="hidden lg:flex w-full items-center justify-between text-xs text-[#94a39c] mb-4">
+          <div class="hidden lg:flex w-full items-center justify-between text-xs text-[#94a39c] mb-2.5">
             <span class="inline-flex items-center gap-1.5 font-semibold">
               <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-500/50"></span>
               <span id="statusLabel">STANDBY</span>
@@ -286,7 +286,7 @@
           <!-- Responsive Track Hero: Horizontal compact on mobile, Vertical large on desktop -->
           <div class="w-full flex flex-row lg:flex-col items-center gap-3.5 lg:gap-0 mb-3 lg:mb-4">
             <!-- Album Artwork + Equalizer Overlay -->
-            <div id="artworkWrapper" class="relative w-20 h-20 sm:w-24 sm:h-24 lg:w-60 lg:h-60 rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex-shrink-0 lg:mb-4 transition-all duration-300">
+            <div id="artworkWrapper" class="relative w-20 h-20 sm:w-24 sm:h-24 lg:w-44 lg:h-44 rounded-xl lg:rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex-shrink-0 lg:mb-3 transition-all duration-300">
               <img
                 src="./assets/artwork.jpg"
                 alt="いざ！雀神戦！ ジャケットアートワーク"
@@ -322,7 +322,7 @@
           </div>
 
           <!-- Progress / Seek Bar -->
-          <div class="w-full mb-2.5 sm:mb-4">
+          <div class="w-full mb-2 sm:mb-3">
             <input
               id="seekSlider"
               type="range"
@@ -340,7 +340,7 @@
           </div>
 
           <!-- Main Playback Controls -->
-          <div class="w-full flex items-center justify-between gap-2 mb-2.5 sm:mb-4">
+          <div class="w-full flex items-center justify-between gap-2 mb-2 sm:mb-3">
             <button
               id="shuffleBtn"
               type="button"
@@ -409,7 +409,16 @@
                 class="w-full max-w-[120px] sm:max-w-[140px] custom-slider"
               >
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <button
+                id="karaokeBtn"
+                type="button"
+                title="ボーカルを抑えてカラオケモードに切替"
+                class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] sm:text-xs font-bold text-[#94a39c] hover:text-white flex items-center gap-1 transition whitespace-nowrap"
+              >
+                <i data-lucide="mic-off" class="w-3.5 h-3.5"></i>
+                <span>カラオケ</span>
+              </button>
               <span class="text-[10px] sm:text-[11px] text-[#94a39c]">速度</span>
               <button
                 id="speedBtn"
@@ -422,10 +431,10 @@
           </div>
         </div>
 
-        <!-- Play Count & Rank Stats Card (Always visible on desktop; shown in Library tab on mobile) -->
-        <div id="statsCard" class="hidden lg:block bg-[#0f1714]/95 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xl">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
+        <!-- Play Count & Rank Stats Card (Compact 2-row layout so full rank title never clips & fits 1 screen) -->
+        <div id="statsCard" class="hidden lg:block bg-[#0f1714]/95 border border-white/10 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-1.5">
               <i data-lucide="flame" class="w-4 h-4 text-red-500"></i>
               <h3 class="text-xs font-bold uppercase tracking-wider text-[#94a39c]">再生レコード</h3>
             </div>
@@ -437,24 +446,28 @@
               リセット
             </button>
           </div>
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center">
-              <div class="text-[10px] text-[#94a39c] mb-0.5">再生回数</div>
-              <div id="playCountDisplay" class="text-2xl font-black text-amber-400 font-mono">0</div>
+          <!-- Row 1: Compact 2-column counts -->
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div class="bg-[#070b0a] border border-white/5 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] text-[#94a39c]">再生回数</span>
+              <span id="playCountDisplay" class="text-xl font-black text-amber-400 font-mono leading-none">0</span>
             </div>
-            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center">
-              <div class="text-[10px] text-[#94a39c] mb-0.5">ツッコミ回数</div>
-              <div id="gagCountDisplay" class="text-2xl font-black text-red-400 font-mono">0</div>
-            </div>
-            <div class="bg-[#070b0a] border border-white/5 rounded-xl p-3 text-center flex flex-col justify-center">
-              <div class="text-[10px] text-[#94a39c] mb-0.5">現在の称号</div>
-              <div id="rankTitleDisplay" class="font-brush text-sm sm:text-base font-bold text-emerald-400 truncate">観戦者</div>
+            <div class="bg-[#070b0a] border border-white/5 rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] text-[#94a39c]">ツッコミ</span>
+              <span id="gagCountDisplay" class="text-xl font-black text-red-400 font-mono leading-none">0</span>
             </div>
           </div>
-          <p id="rankHint" class="text-[11px] text-[#94a39c] mt-2.5 text-center">
-            再生ボタンを押して「いざ！雀神戦！」を聴こう！
-          </p>
-          <p id="nextRankInfo" class="text-[10px] text-amber-400/80 font-mono mt-1 text-center"></p>
+          <!-- Row 2: Full-width Rank Title Banner (never clipped!) -->
+          <div class="bg-[#070b0a] border border-emerald-500/20 rounded-xl px-3 py-2.5 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">現在の称号</span>
+              <span id="rankTitleDisplay" class="font-brush text-base sm:text-lg font-bold text-emerald-400 leading-snug">観戦者</span>
+            </div>
+            <p id="rankHint" class="text-[11px] text-[#94a39c] mt-1 leading-snug">
+              再生ボタンを押して「いざ！雀神戦！」を聴こう！
+            </p>
+            <p id="nextRankInfo" class="text-[10px] text-amber-400/85 font-mono mt-0.5"></p>
+          </div>
         </div>
       </section>
 
@@ -508,7 +521,7 @@
         </div>
 
         <!-- Playlist / Queue View (The 1-Song Joke!) -->
-        <div id="viewPlaylist" class="hidden flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-4">
+        <div id="viewPlaylist" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 flex flex-col gap-3">
           <!-- Mobile Search Bar inside Library Tab -->
           <div class="md:hidden relative">
             <i data-lucide="search" class="w-4 h-4 text-[#94a39c] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -661,7 +674,8 @@
   </div>
 
   <!-- Hidden Audio Element with Embedded MP3 -->
-  <audio id="audioPlayer" preload="metadata" src="./assets/theme.mp3"></audio>
+  <audio id="audioPlayer" preload="auto" src="./assets/theme.mp3"></audio>
+  <audio id="karaokePlayer" preload="auto" src="./assets/karaoke.mp3"></audio>
 
   <script>
     // =========================================================================
@@ -688,9 +702,9 @@
       { time: 51.0, html: '血沸き　肉躍る' },
       { time: 53.3, html: '悪魔と　睡魔' },
       { time: 57.3, html: '<ruby>野心<rt>やしん</rt></ruby>からの<ruby>慢心<rt>まんしん</rt></ruby>からの　<ruby>「飛び」<rt>Jumping</rt></ruby>からのジャンキー' },
-      { time: 60.6, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Juckpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
+      { time: 60.6, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Jackpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
       { time: 64.0, html: '<ruby>野心<rt>やしん</rt></ruby>からの<ruby>慢心<rt>まんしん</rt></ruby>からの　<ruby>「飛び」<rt>Jumping</rt></ruby>からのジャンキー' },
-      { time: 67.5, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Juckpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
+      { time: 67.5, html: '<ruby>邪心<rt>じゃしん</rt></ruby>からの<ruby>邪道<rt>じゃどう</rt></ruby>からの　<ruby>「親連荘」<rt>Jackpot</rt></ruby>からの<ruby>雀神<rt>じゃんしん</rt></ruby>' },
       { time: 70.8, html: 'いざ　いざ　いざ' },
       { time: 72.7, html: '雀神戦' },
       { time: 76.5, html: 'いざ　いざ　いざ' },
@@ -748,6 +762,7 @@
       repeatMode: 'off', // 'off' | 'one' | 'all'
       speedIndex: 1,
       showRuby: true,
+      karaokeMode: false,
       lyricMode: 'focus', // 'focus' (前後2行・計5行) | 'full' (全歌詞)
       activeTab: 'lyrics', // 'lyrics' | 'playlist'
       mobileTab: 'main', // 'main' (1画面: プレイヤー+前後2行歌詞) | 'library' (曲リスト+レコード)
@@ -783,7 +798,9 @@
     // =========================================================================
     // 4. DOM Elements
     // =========================================================================
-    const audio = document.getElementById('audioPlayer');
+    const mainAudio = document.getElementById('audioPlayer');
+    const karaokeAudio = document.getElementById('karaokePlayer');
+    let audio = mainAudio;
     const playPauseBtn = document.getElementById('playPauseBtn');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
@@ -801,6 +818,7 @@
     const volumeSlider = document.getElementById('volumeSlider');
     const muteBtn = document.getElementById('muteBtn');
     const speedBtn = document.getElementById('speedBtn');
+    const karaokeBtn = document.getElementById('karaokeBtn');
     const artworkWrapper = document.getElementById('artworkWrapper');
     const liveDot = document.getElementById('liveDot');
     const statusLabel = document.getElementById('statusLabel');
@@ -872,13 +890,16 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
-        const source = audioCtx.createMediaElementSource(audio);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 64;
         analyser.smoothingTimeConstant = 0.78;
-        source.connect(analyser);
         analyser.connect(audioCtx.destination);
         dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        const srcMain = audioCtx.createMediaElementSource(mainAudio);
+        const srcKaraoke = audioCtx.createMediaElementSource(karaokeAudio);
+        srcMain.connect(analyser);
+        srcKaraoke.connect(analyser);
       } catch (e) {
         analyser = null;
       }
@@ -1330,35 +1351,40 @@
       }
     });
 
-    // Audio Events
-    audio.addEventListener('loadedmetadata', () => {
-      if (isFinite(audio.duration)) {
-        seekSlider.max = audio.duration;
-        durationLabel.textContent = formatTime(audio.duration);
-      }
-    });
+    // Audio Events (bound to both Vocal & Karaoke tracks, responding for active track)
+    [mainAudio, karaokeAudio].forEach((el) => {
+      el.addEventListener('loadedmetadata', () => {
+        if (el !== audio) return;
+        if (isFinite(el.duration)) {
+          seekSlider.max = el.duration;
+          durationLabel.textContent = formatTime(el.duration);
+        }
+      });
 
-    audio.addEventListener('timeupdate', () => {
-      if (isFinite(audio.duration)) {
-        seekSlider.max = audio.duration;
-        seekSlider.value = audio.currentTime;
-        currentTimeLabel.textContent = formatTime(audio.currentTime);
-        durationLabel.textContent = formatTime(audio.duration);
-      }
-      updateActiveLyric(false);
-    });
+      el.addEventListener('timeupdate', () => {
+        if (el !== audio) return;
+        if (isFinite(el.duration)) {
+          seekSlider.max = el.duration;
+          seekSlider.value = el.currentTime;
+          currentTimeLabel.textContent = formatTime(el.currentTime);
+          durationLabel.textContent = formatTime(el.duration);
+        }
+        updateActiveLyric(false);
+      });
 
-    audio.addEventListener('play', renderPlayState);
-    audio.addEventListener('pause', renderPlayState);
+      el.addEventListener('play', () => { if (el === audio) renderPlayState(); });
+      el.addEventListener('pause', () => { if (el === audio) renderPlayState(); });
 
-    audio.addEventListener('ended', () => {
-      state.countedCurrentRun = false;
-      if (state.repeatMode === 'one' || state.repeatMode === 'all') {
-        audio.currentTime = 0;
-        playAudio();
-      } else {
-        renderPlayState();
-      }
+      el.addEventListener('ended', () => {
+        if (el !== audio) return;
+        state.countedCurrentRun = false;
+        if (state.repeatMode === 'one' || state.repeatMode === 'all') {
+          audio.currentTime = 0;
+          playAudio();
+        } else {
+          renderPlayState();
+        }
+      });
     });
 
     seekSlider.addEventListener('input', () => {
@@ -1368,7 +1394,7 @@
     });
 
     // Volume & Mute
-    audio.volume = parseFloat(volumeSlider.value);
+    mainAudio.volume = karaokeAudio.volume = parseFloat(volumeSlider.value);
     function updateVolumeIcon() {
       const v = audio.muted ? 0 : audio.volume;
       let iconName = 'volume-2';
@@ -1379,21 +1405,69 @@
     }
 
     volumeSlider.addEventListener('input', () => {
-      audio.volume = parseFloat(volumeSlider.value);
-      audio.muted = audio.volume === 0;
+      const v = parseFloat(volumeSlider.value);
+      mainAudio.volume = karaokeAudio.volume = v;
+      mainAudio.muted = karaokeAudio.muted = (v === 0);
       updateVolumeIcon();
     });
 
     muteBtn.addEventListener('click', () => {
-      audio.muted = !audio.muted;
+      const nextMuted = !audio.muted;
+      mainAudio.muted = karaokeAudio.muted = nextMuted;
       updateVolumeIcon();
+    });
+
+    // Karaoke Mode Toggle
+    function renderKaraokeBtn() {
+      if (state.karaokeMode) {
+        karaokeBtn.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-red-600/25 hover:bg-red-600/35 border border-amber-400/60 text-[11px] sm:text-xs font-bold text-amber-300 flex items-center gap-1 transition whitespace-nowrap shadow-[0_0_12px_rgba(239,35,60,0.35)]';
+        karaokeBtn.innerHTML = '<i data-lucide="mic" class="w-3.5 h-3.5"></i><span>カラオケ ON</span>';
+      } else {
+        karaokeBtn.className = 'px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] sm:text-xs font-bold text-[#94a39c] hover:text-white flex items-center gap-1 transition whitespace-nowrap';
+        karaokeBtn.innerHTML = '<i data-lucide="mic-off" class="w-3.5 h-3.5"></i><span>カラオケ</span>';
+      }
+      lucide.createIcons();
+    }
+
+    karaokeBtn.addEventListener('click', () => {
+      const wasPlaying = !audio.paused;
+      const savedTime = audio.currentTime;
+      const savedVol = audio.volume;
+      const savedMuted = audio.muted;
+      const savedRate = audio.playbackRate;
+
+      audio.pause();
+      state.karaokeMode = !state.karaokeMode;
+      audio = state.karaokeMode ? karaokeAudio : mainAudio;
+
+      audio.volume = savedVol;
+      audio.muted = savedMuted;
+      audio.playbackRate = savedRate;
+      if (isFinite(savedTime)) {
+        try { audio.currentTime = savedTime; } catch (e) {}
+      }
+
+      renderKaraokeBtn();
+      if (wasPlaying) {
+        initAudioGraph();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        renderPlayState();
+      }
+
+      if (state.karaokeMode) {
+        showToast('カラオケモード ON', '専用カラオケ音源に切り替えたぜ！夜な夜な歌え！', '🎤');
+      } else {
+        showToast('カラオケモード OFF', 'TOYOPI の魂のボーカルに戻したぜ！', '🎸');
+      }
     });
 
     // Playback Speed
     speedBtn.addEventListener('click', () => {
       state.speedIndex = (state.speedIndex + 1) % SPEEDS.length;
       const rate = SPEEDS[state.speedIndex];
-      audio.playbackRate = rate;
+      mainAudio.playbackRate = karaokeAudio.playbackRate = rate;
       speedBtn.textContent = rate.toFixed(rate === 1 ? 1 : 2).replace(/0$/, '') + 'x';
       showToast(`再生速度 ${speedBtn.textContent}`, rate > 1 ? '倍速でさらにヒートアップだぜ！' : rate < 1 ? 'じっくり歌詞を噛み締めるぜ…' : '通常スピードに戻したぜ！', '⚡');
     });
@@ -1490,7 +1564,7 @@
       } else if (e.key === 's' || e.key === 'S') {
         handleShuffleOrRandom(shuffleBtn, false);
       } else if (e.key === 'm' || e.key === 'M') {
-        audio.muted = !audio.muted;
+        mainAudio.muted = karaokeAudio.muted = !audio.muted;
         updateVolumeIcon();
       } else if (e.code === 'ArrowRight') {
         audio.currentTime = Math.min(audio.duration || 95.4, audio.currentTime + 5);
